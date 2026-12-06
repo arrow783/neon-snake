@@ -269,6 +269,51 @@
     right: { x: 1,  y: 0  }
   };
 
+  /* ================= 调色板（由 CSS 变量驱动） =================
+     改 <style> 里的 --cyan / --pink / --violet，画布和界面会一起变色。 */
+  const palette = {
+    bg:     '#04050b',
+    cyan:   '#00ffd2',
+    pink:   '#ff2d95',
+    violet: '#7a5cff',
+    ink:    '#d6f0ff'
+  };
+
+  function hexToRgb(hex) {
+    const h = String(hex).trim().replace('#', '');
+    const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+    const n = parseInt(full, 16);
+    if (isNaN(n) || full.length !== 6) return { r: 0, g: 255, b: 210 };
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+
+  function rgba(hex, a) {
+    const c = hexToRgb(hex);
+    return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + a + ')';
+  }
+
+  function mix(a, b, t) {
+    const x = hexToRgb(a);
+    const y = hexToRgb(b);
+    const ch = (p, q) => Math.round(p + (q - p) * t);
+    return 'rgb(' + ch(x.r, y.r) + ',' + ch(x.g, y.g) + ',' + ch(x.b, y.b) + ')';
+  }
+
+  function readPalette() {
+    try {
+      const cs = getComputedStyle(document.documentElement);
+      const pick = (name, fallback) => {
+        const v = String(cs.getPropertyValue(name) || '').trim();
+        return /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : fallback;
+      };
+      palette.bg     = pick('--bg-0', '#04050b');
+      palette.cyan   = pick('--cyan', '#00ffd2');
+      palette.pink   = pick('--pink', '#ff2d95');
+      palette.violet = pick('--violet', '#7a5cff');
+      palette.ink    = pick('--ink', '#d6f0ff');
+    } catch (e) { /* 无 CSS 环境（如测试桩）时保留默认色 */ }
+  }
+
   /* ================= 存储 ================= */
   function load(k, fallback) {
     try { const v = localStorage.getItem(k); return v === null ? fallback : v; }
@@ -417,7 +462,7 @@
     if (eating) {
       score += 10;
       tickMs = Math.max(MIN_TICK, tickMs - TICK_STEP);
-      burst((head.x + 0.5) * cell, (head.y + 0.5) * cell, '#ff5fb0', 16);
+      burst((head.x + 0.5) * cell, (head.y + 0.5) * cell, palette.pink, 16);
       tone(760, 1380, 0.085, 'square', 0.045);
       spawnFood();
       updateHud();
@@ -481,11 +526,11 @@
 
   /* ================= 绘制 ================= */
   function drawBackdrop(W, H) {
-    ctx.fillStyle = '#05070e';
+    ctx.fillStyle = palette.bg;
     ctx.fillRect(0, 0, W, H);
 
     ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(0, 229, 255, 0.055)';
+    ctx.strokeStyle = rgba(palette.cyan, 0.055);
     ctx.beginPath();
     for (let i = 1; i < COLS; i++) {
       const x = Math.round(i * cell) + 0.5;
@@ -498,9 +543,9 @@
     ctx.stroke();
 
     ctx.save();
-    ctx.strokeStyle = 'rgba(0,255,210,0.30)';
+    ctx.strokeStyle = rgba(palette.cyan, 0.30);
     ctx.lineWidth = Math.max(1.5, cell * 0.055);
-    ctx.shadowColor = 'rgba(0,255,210,0.75)';
+    ctx.shadowColor = rgba(palette.cyan, 0.75);
     ctx.shadowBlur = cell * 0.8;
     ctx.strokeRect(cell * 0.03, cell * 0.03, W - cell * 0.06, H - cell * 0.06);
     ctx.restore();
@@ -514,9 +559,9 @@
     const cy = (food.y + 0.5) * cell;
 
     const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, cell * 1.5);
-    halo.addColorStop(0, 'rgba(255,45,149,0.45)');
-    halo.addColorStop(0.45, 'rgba(255,45,149,0.14)');
-    halo.addColorStop(1, 'rgba(255,45,149,0)');
+    halo.addColorStop(0, rgba(palette.pink, 0.45));
+    halo.addColorStop(0.45, rgba(palette.pink, 0.14));
+    halo.addColorStop(1, rgba(palette.pink, 0));
     ctx.fillStyle = halo;
     ctx.beginPath();
     ctx.arc(cx, cy, cell * 1.5, 0, Math.PI * 2);
@@ -529,8 +574,8 @@
     ctx.beginPath();
     ctx.moveTo(0, -d); ctx.lineTo(d, 0); ctx.lineTo(0, d); ctx.lineTo(-d, 0);
     ctx.closePath();
-    ctx.fillStyle = '#ff5fb0';
-    ctx.shadowColor = '#ff2d95';
+    ctx.fillStyle = mix(palette.pink, '#ffffff', 0.22);
+    ctx.shadowColor = palette.pink;
     ctx.shadowBlur = cell * 1.0;
     ctx.fill();
     ctx.shadowBlur = 0;
@@ -568,9 +613,9 @@
 
     // 外发光
     ctx.save();
-    ctx.strokeStyle = dead ? 'rgba(255,70,110,0.5)' : 'rgba(0,255,210,0.55)';
+    ctx.strokeStyle = dead ? 'rgba(255,70,110,0.5)' : rgba(palette.cyan, 0.55);
     ctx.lineWidth = cell * 1.02;
-    ctx.shadowColor = dead ? 'rgba(255,60,100,0.95)' : 'rgba(0,255,210,0.95)';
+    ctx.shadowColor = dead ? 'rgba(255,60,100,0.95)' : rgba(palette.cyan, 0.95);
     ctx.shadowBlur = cell * 1.15;
     ctx.stroke(path);
     ctx.stroke(path);
@@ -582,22 +627,22 @@
       grad.addColorStop(0, '#ff8ea8');
       grad.addColorStop(1, '#7a1e35');
     } else {
-      grad.addColorStop(0, '#8dffe9');
-      grad.addColorStop(0.45, '#00ffd2');
-      grad.addColorStop(0.8, '#3f9dff');
-      grad.addColorStop(1, '#9d5cff');
+      grad.addColorStop(0, mix(palette.ink, palette.cyan, 0.4));
+      grad.addColorStop(0.45, palette.cyan);
+      grad.addColorStop(0.8, mix(palette.cyan, palette.violet, 0.6));
+      grad.addColorStop(1, palette.violet);
     }
     ctx.save();
     ctx.strokeStyle = grad;
     ctx.lineWidth = cell * 0.74;
-    ctx.shadowColor = dead ? 'rgba(255,60,100,0.8)' : 'rgba(0,255,210,0.7)';
+    ctx.shadowColor = dead ? 'rgba(255,60,100,0.8)' : rgba(palette.cyan, 0.7);
     ctx.shadowBlur = cell * 0.45;
     ctx.stroke(path);
     ctx.restore();
 
     // 内芯高光
     ctx.save();
-    ctx.strokeStyle = dead ? 'rgba(255,220,228,0.55)' : 'rgba(235,255,252,0.8)';
+    ctx.strokeStyle = dead ? 'rgba(255,220,228,0.55)' : rgba(palette.ink, 0.85);
     ctx.lineWidth = cell * 0.28;
     ctx.stroke(path);
     ctx.restore();
@@ -606,8 +651,8 @@
     ctx.save();
     ctx.beginPath();
     ctx.arc(head.x, head.y, cell * 0.45, 0, Math.PI * 2);
-    ctx.fillStyle = dead ? '#ffd0da' : '#d8fff7';
-    ctx.shadowColor = dead ? '#ff3b6b' : '#00ffd2';
+    ctx.fillStyle = dead ? '#ffd0da' : mix(palette.ink, palette.cyan, 0.5);
+    ctx.shadowColor = dead ? '#ff3b6b' : rgba(palette.cyan, 0.9);
     ctx.shadowBlur = cell * 1.0;
     ctx.fill();
     ctx.restore();
@@ -658,7 +703,7 @@
     drawParticles();
 
     if (flash > 0) {
-      ctx.fillStyle = 'rgba(255,45,149,' + (flash * 0.16).toFixed(3) + ')';
+      ctx.fillStyle = rgba(palette.pink, (flash * 0.16).toFixed(3));
       ctx.fillRect(-cell, -cell, W + cell * 2, H + cell * 2);
     }
 
@@ -739,6 +784,7 @@
 
   /* ================= 尺寸 ================= */
   function resize() {
+    readPalette();
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const size = Math.max(1, Math.round(Math.min(rect.width, rect.height) * dpr));
@@ -830,6 +876,7 @@
   });
 
   /* ================= 启动 ================= */
+  readPalette();
   best = parseInt(load(BEST_KEY, '0'), 10) || 0;
   syncMute();
   reset();

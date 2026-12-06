@@ -134,14 +134,11 @@ git log --oneline
 git switch -c color/ocean
 ```
 
-在这个新世界里，改 `neon-snake.html` 第 10、11 行：
+在这个新世界里，**用 VS Code 打开文件去改**（下面这两行不是命令，别粘进终端）：
 
-```
---cyan:#00ffd2;   →   --cyan:#4dd2ff;
---pink:#ff2d95;   →   --pink:#ffb84d;
-```
+第 11 行：`--pink:#ff2d95;` → `--pink:#ffb84d;`
 
-刷新浏览器，变成海蓝色系了。提交它：
+存盘 → 刷新浏览器，食物会从品红变成橙金。提交它：
 
 ```powershell
 git add neon-snake.html
