@@ -2,20 +2,20 @@
  * NEON SNAKE 无头回归测试
  * 用法: node test.js
  *
- * 原理: 从 neon-snake.html 里抽出 <script>，在 Node 的 vm 沙箱中
+ * 原理: 从 index.html 里抽出 <script>，在 Node 的 vm 沙箱中
  * 用假的 DOM / Canvas 跑真实的游戏逻辑，并用假时钟驱动 requestAnimationFrame。
- * 注意: 只在内存副本里注入探针，不改动 neon-snake.html 本身。
+ * 注意: 只在内存副本里注入探针，不改动 index.html 本身。
  */
 'use strict';
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 
-const HTML = path.join(__dirname, 'neon-snake.html');
+const HTML = path.join(__dirname, 'index.html');
 const SRC = (() => {
   const html = fs.readFileSync(HTML, 'utf8');
   const m = html.match(/<script>([\s\S]*?)<\/script>/);
-  if (!m) throw new Error('neon-snake.html 中找不到 <script> 块');
+  if (!m) throw new Error('index.html 中找不到 <script> 块');
   return m[1];
 })();
 

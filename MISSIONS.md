@@ -15,7 +15,7 @@
 2. **VS Code**：文件 → 打开文件夹 → 选 `default-workspace` → 按 `` Ctrl+` `` 打开终端。
 3. 自己打开 Windows Terminal，然后 `cd "C:\Users\zd704\Documents\deepseek-harness\default-workspace"`。
 
-**验收**：敲下面两条，看到文件列表（`neon-snake.html` `README.md` `test.js` `setup`）就对了。
+**验收**：敲下面两条，看到文件列表（`index.html` `README.md` `test.js` `setup`）就对了。
 
 ```powershell
 pwd
@@ -55,7 +55,7 @@ git init
 git status
 ```
 
-你会看到几个红色的 `untracked files`，除了 `setup/`，还有 `neon-snake.html`、`README.md`、`test.js`、`MISSIONS.md`。
+你会看到几个红色的 `untracked files`，除了 `setup/`，还有 `index.html`、`README.md`、`test.js`、`MISSIONS.md`。
 
 现在创建忽略名单（二选一）：
 
@@ -104,7 +104,7 @@ git log --oneline
 
 **目标**：把游戏调快一点，并且**看见自己改了什么**。
 
-1. 用 VS Code 打开 `neon-snake.html`，`Ctrl+F` 搜 `BASE_TICK = 132`，把 `132` 改成 `100`，存盘。
+1. 用 VS Code 打开 `index.html`，`Ctrl+F` 搜 `BASE_TICK`，把数字（现在是 `80`）改成 `100`，存盘。
 2. 刷新浏览器（`F5`），玩一把——明显更快了。
 3. 回到终端：
 
@@ -115,7 +115,7 @@ git diff
 **验收**：你只改了一个数字，但 diff 会告诉你它在**哪一行**、**从什么改成什么**（`-` 是旧、`+` 是新）。
 
 ```powershell
-git add neon-snake.html
+git add index.html
 git commit -m "tune: 开局速度 132 -> 100"
 git log --oneline
 ```
@@ -141,7 +141,7 @@ git switch -c color/ocean
 存盘 → 刷新浏览器，食物会从品红变成橙金。提交它：
 
 ```powershell
-git add neon-snake.html
+git add index.html
 git commit -m "style: 换成海蓝配色"
 ```
 
@@ -170,10 +170,10 @@ git log --oneline --graph --all
 
 **① 改了文件但还没提交，想全部丢掉**
 
-随便在 `neon-snake.html` 里乱敲几个字符，存盘，然后：
+随便在 `index.html` 里乱敲几个字符，存盘，然后：
 
 ```powershell
-git restore neon-snake.html
+git restore index.html
 ```
 
 **验收**：文件恢复原样。`git status` 干净了。
