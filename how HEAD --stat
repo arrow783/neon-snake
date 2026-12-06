@@ -1,0 +1,10 @@
+*   [33m370cb61[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m merge: 解决配色冲突
+[31m|[m[32m\[m  
+[31m|[m * [33m8da1aa8[m[33m ([m[1;32mfeat/conflict-demo[m[33m)[m style: 青色改绿（分支版）
+* [32m|[m [33m1b1758f[m style: 青色改洋红（主线版）
+[32m|[m[32m/[m  
+* [33m2d9de8c[m style: 食物改成橙金色
+* [33m1670395[m refactor: 配色改由 CSS 变量驱动，画布跟随主题
+* [33m6bd90f6[m style: 换成海蓝配色
+* [33ma15d739[m tune: 开局速度 132 -> 80
+* [33m9348f12[m feat: 霓虹贪吃蛇初版
